@@ -17,7 +17,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Saira Condensed",Impact,sans-serif;letter-spacing:.01em}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.btn .lbl{margin-left:6px}
+.btn#next .lbl{margin:0 6px 0 0}
 :focus-visible{outline:3px solid var(--red2);outline-offset:2px}
 .top{display:flex;gap:20px;align-items:center;padding:18px max(4vw,16px);background:linear-gradient(90deg,#000 0,#000 55%,var(--red) 160%);border-bottom:4px solid var(--red)}
 .top img{width:120px;height:68px;object-fit:cover;border-radius:6px}
@@ -30,6 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lang button:hover:not([aria-pressed="true"]){background:#ffffff22}
 .stat b{display:block;font:800 28px/1 "Saira Condensed",sans-serif}
 .stat span{font-size:13px;color:var(--dim)}
+.stat em{font-style:normal}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:20px max(4vw,16px);max-width:1680px;margin:0 auto}
 .stage{container-type:size;position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 0 0 1px var(--line),0 20px 60px #0008}
 .stage:fullscreen{border-radius:0;aspect-ratio:auto}
@@ -57,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 aside{background:var(--panel);border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;max-height:calc(100vh - 160px);position:sticky;top:16px}
 aside h2{margin:0;padding:14px 16px;font-size:24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
 aside h2 small{font:400 13px Inter,sans-serif;color:var(--dim)}
-#q{list-style:none;margin:0;padding:6px;overflow:auto}
+#q{list-style:none;margin:0;padding:6px;overflow:auto;position:relative;overscroll-behavior:contain}
 #q li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
 #q li:hover{background:#1f1f23}
 #q li.cur{background:#3a0508;box-shadow:inset 3px 0 0 var(--red)}
@@ -68,7 +72,38 @@ aside h2 small{font:400 13px Inter,sans-serif;color:var(--dim)}
 .foot{padding:10px 16px 26px;color:var(--dim);font-size:13px;max-width:1680px;margin:0 auto}
 .foot a{color:var(--ink)}
 @media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:60vh}}
-@media(max-width:600px){.top{flex-wrap:wrap;position:relative}.lang{position:absolute;top:14px;right:14px}.top img{width:84px;height:48px}.stats{margin-left:0}.now{margin-left:0;text-align:left;width:100%}}
+/* Phones: compact header, edge-to-edge player, one row of icon buttons, sideways-scrolling filters */
+@media(max-width:700px){
+  .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px 14px}
+  .top img{width:60px;height:34px}
+  .top h1{font-size:26px}
+  .top p{font-size:13px;line-height:1.3}
+  .stats{grid-column:1/-1;margin:6px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .stat b{font-size:20px}
+  .stat span{display:block;font-size:11px;line-height:1.2}
+  .stat .yrs{display:none}
+  .lang{grid-row:1;grid-column:3}
+  .lang button{min-height:36px;min-width:40px;padding:0 8px;font-size:14px}
+  .wrap{padding:0 0 12px;gap:0}
+  .stage{border-radius:0;box-shadow:none}
+  .bar,.lab,.chips{margin-left:14px;margin-right:14px}
+  .bar{gap:8px;margin-top:10px}
+  .btn{flex:1 1 0;padding:0;font-size:20px;min-height:48px}
+  .btn .lbl{display:none}
+  .now{order:2;width:100%;margin:0;text-align:left;font-size:13px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:0;padding-right:14px;margin-top:8px;scroll-padding:0 14px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:44px}
+  .lab{margin-top:14px}
+  aside{margin:18px 14px 0;max-height:70vh;max-height:70svh}
+  aside h2{font-size:22px;padding:12px 14px}
+  #q li{grid-template-columns:44px minmax(0,1fr) auto;padding:10px 8px;gap:8px}
+  .foot{font-size:12px;padding:12px 14px 24px}
+}
+/* Phone turned sideways: keep the whole player on screen */
+@media(orientation:landscape) and (max-height:500px){
+  .stage{width:min(100%,calc(100vh*16/9));width:min(100%,calc(100svh*16/9));margin:0 auto}
+}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -100,11 +135,11 @@ aside h2 small{font:400 13px Inter,sans-serif;color:var(--dim)}
     </div>
 
     <div class="bar">
-      <button class="btn" id="prev" data-t="prev" data-tt="tPrev" title="Previous (P)">⏮ Previous</button>
-      <button class="btn" id="play" data-tt="tPlay" title="Play / pause (space)">⏯ Pause</button>
-      <button class="btn" id="next" data-t="next" data-tt="tNext" title="Next (N)">Next ⏭</button>
-      <button class="btn" id="shuf" data-t="shuf" data-tt="tShuf" title="Shuffle (S)">🔀 Shuffle</button>
-      <button class="btn" id="fs" data-t="fs" data-tt="tFs" title="Fullscreen (F)">⛶ Fullscreen</button>
+      <button class="btn" id="prev" data-tt="tPrev" title="Previous (P)"><span class="ico" aria-hidden="true">⏮</span><span class="lbl" data-t="prev">Previous</span></button>
+      <button class="btn" id="play" data-tt="tPlay" title="Play / pause (space)"><span class="ico" aria-hidden="true">⏯</span><span class="lbl" id="playLbl">Pause</span></button>
+      <button class="btn" id="next" data-tt="tNext" title="Next (N)"><span class="lbl" data-t="next">Next</span><span class="ico" aria-hidden="true">⏭</span></button>
+      <button class="btn" id="shuf" data-tt="tShuf" title="Shuffle (S)"><span class="ico" aria-hidden="true">🔀</span><span class="lbl" data-t="shuf">Shuffle</span></button>
+      <button class="btn" id="fs" data-tt="tFs" title="Fullscreen (F)"><span class="ico" aria-hidden="true">⛶</span><span class="lbl" data-t="fs">Fullscreen</span></button>
       <div class="now" id="now"></div>
     </div>
 
@@ -131,11 +166,11 @@ const TEXT = {
   en: {
     title: 'FC Midtjylland goal show', h1: "The wolves' goal show", sub: 'Every official FC Midtjylland highlight, season by season',
     loading: 'Loading the highlights…', preparing: 'Getting the player ready…', error: 'Could not load the video list.',
-    go: '▶ Start the show', prev: '⏮ Previous', next: 'Next ⏭', shuf: '🔀 Shuffle', fs: '⛶ Fullscreen', pause: '⏯ Pause', resume: '⏯ Play',
+    go: '▶ Start the show', prev: 'Previous', next: 'Next', shuf: 'Shuffle', fs: 'Fullscreen', pause: 'Pause', resume: 'Play',
     tPrev: 'Previous (P)', tPlay: 'Play / pause (space)', tNext: 'Next (N)', tShuf: 'Shuffle (S)', tFs: 'Fullscreen (F)',
     season: 'Season', comp: 'Competition', upnext: 'Up next', allSeasons: 'All seasons', clips: 'clips', hours: 'h',
     clipOf: (a, b) => `Clip ${a} of ${b}`, none: 'No clips match these filters',
-    stats: ['official clips', 'of football', 'seasons', 'titles 2018 · 2020 · 2024'],
+    stats: ['official clips', 'of football', 'seasons', 'titles'], years: '2018 · 2020 · 2024',
     champ: '★ Champions season', cup: '🏆 Cup winners season',
     chips: { all: 'All', Superliga: 'Superliga', Pokalen: 'Cup', europe: 'Europe', 'Goal show': 'Goal shows' },
     compName: { Pokalen: 'Danish Cup', 'Goal show': 'Goal show' },
@@ -145,11 +180,11 @@ const TEXT = {
   da: {
     title: 'FC Midtjylland målshow', h1: 'Ulvenes målshow', sub: 'Alle officielle FC Midtjylland-højdepunkter, sæson for sæson',
     loading: 'Henter højdepunkterne…', preparing: 'Gør afspilleren klar…', error: 'Kunne ikke hente videolisten.',
-    go: '▶ Start showet', prev: '⏮ Forrige', next: 'Næste ⏭', shuf: '🔀 Bland', fs: '⛶ Fuld skærm', pause: '⏯ Pause', resume: '⏯ Afspil',
+    go: '▶ Start showet', prev: 'Forrige', next: 'Næste', shuf: 'Bland', fs: 'Fuld skærm', pause: 'Pause', resume: 'Afspil',
     tPrev: 'Forrige (P)', tPlay: 'Afspil / pause (mellemrum)', tNext: 'Næste (N)', tShuf: 'Bland (S)', tFs: 'Fuld skærm (F)',
     season: 'Sæson', comp: 'Turnering', upnext: 'Næste klip', allSeasons: 'Alle sæsoner', clips: 'klip', hours: 't',
     clipOf: (a, b) => `Klip ${a} af ${b}`, none: 'Ingen klip passer til filtrene',
-    stats: ['officielle klip', 'fodbold', 'sæsoner', 'mesterskaber 2018 · 2020 · 2024'],
+    stats: ['officielle klip', 'fodbold', 'sæsoner', 'mesterskaber'], years: '2018 · 2020 · 2024',
     champ: '★ Mestersæson', cup: '🏆 Pokalvindere',
     chips: { all: 'Alle', Superliga: 'Superliga', Pokalen: 'Pokalen', europe: 'Europa', 'Goal show': 'Målshows' },
     compName: { 'Goal show': 'Målshow' },
@@ -167,7 +202,7 @@ const pickLang = l => (l in TEXT ? l : null);
 let lang = pickLang(new URLSearchParams(location.search).get('lang')) || 'da';
 const T = () => TEXT[lang];
 const fmtDate = d => { const [y,m,dd] = d.split('-').map(Number); return T().date(dd, T().months[m-1], y); };
-const fmtLen = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+const fmtLen = s => s ? Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') : '';
 const compName = c => T().compName[c] || c;
 
 let all = [], list = [], pos = 0, player = null, ready = false, started = false, timer = null;
@@ -188,6 +223,11 @@ function renderChips(){
     `<button class="chip${k===season?' on':''}" data-s="${esc(k)}">${esc(l)}${HONOURS[k] ? '<i>' + ICON[HONOURS[k]] + '</i>' : ''}</button>`).join('');
   $('comps').innerHTML = COMPS.map(k => `<button class="chip${k===comp?' on':''}" data-c="${esc(k)}">${esc(T().chips[k])}</button>`).join('');
   $('shuf').classList.toggle('on', shuffle);
+  // On phones the chips are one sideways-scrolling row: bring the chosen one into view.
+  for (const row of [$('seasons'), $('comps')]) {
+    const on = row.querySelector('.on');
+    if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }
 }
 function renderQueue(){
   const secs = list.reduce((a,v) => a + v.l, 0);
@@ -199,7 +239,11 @@ function renderQueue(){
 function markCurrent(scroll){
   document.querySelectorAll('#q li.cur').forEach(li => li.classList.remove('cur'));
   const li = document.querySelector(`#q li[data-i="${pos}"]`);
-  if (li) { li.classList.add('cur'); if (scroll) li.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+  if (li) {
+    li.classList.add('cur');
+    // Scroll only the list itself, never the whole page (on a phone that would jump away from the player).
+    if (scroll) { const q = $('q'); q.scrollTo({ top: li.offsetTop - q.clientHeight / 2 + li.offsetHeight / 2, behavior: 'smooth' }); }
+  }
   const v = list[pos];
   $('now').textContent = v ? `${T().clipOf(pos+1, list.length)} · ${v.s} · ${fmtDate(v.d)}` : T().none;
 }
@@ -220,8 +264,8 @@ function showCard(v, withButton){
 function renderStats(){
   if (!all.length) return;
   const secs = all.reduce((a,v) => a + v.l, 0), seasons = new Set(all.map(v => v.s)), s = T().stats;
-  $('stats').innerHTML = [[all.length, s[0]], [Math.round(secs/3600) + ' ' + T().hours, s[1]], [seasons.size, s[2]], ['3 ★', s[3]]]
-    .map(([b,l]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('');
+  $('stats').innerHTML = [[all.length, s[0]], [Math.round(secs/3600) + ' ' + T().hours, s[1]], [seasons.size, s[2]], ['3 ★', s[3], T().years]]
+    .map(([b,l,y]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(l)}${y ? '<em class="yrs"> ' + esc(y) + '</em>' : ''}</span></div>`).join('');
 }
 function applyLang(){
   const t = T();
@@ -229,10 +273,15 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.dataset.t]; });
   document.querySelectorAll('[data-tt]').forEach(el => { el.title = t[el.dataset.tt]; });
   document.querySelectorAll('#lang [data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  $('play').textContent = playing || !started ? t.pause : t.resume;
+  setPlayLabel();
+  document.querySelectorAll('.bar .btn').forEach(b => b.setAttribute('aria-label', b.querySelector('.lbl').textContent));
   renderStats();
   if (all.length) { renderChips(); renderQueue(); }
   fillCard();
+}
+function setPlayLabel(){
+  const l = playing || !started ? T().pause : T().resume;
+  $('playLbl').textContent = l; $('play').setAttribute('aria-label', l);
 }
 function setLang(l){ if (!(l in TEXT) || l === lang) return; lang = l; applyLang(); }
 function play(i, card = true){
@@ -254,7 +303,16 @@ $('next').onclick = () => started ? play(pos + 1) : start();
 $('prev').onclick = () => started ? play(pos - 1) : start();
 $('play').onclick = () => { if (!started) return start(); const st = player.getPlayerState(); st === 1 ? player.pauseVideo() : player.playVideo(); };
 $('shuf').onclick = () => { shuffle = !shuffle; store.set('shuffle', shuffle); build(); if (started) play(0); else showCard(list[pos], true); };
-$('fs').onclick = () => { const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen()).catch(() => {}); };
+// Fullscreen for the whole stage (title cards included). iPhones can't do this, so there the button is hidden
+// and YouTube's own fullscreen button in the player is used instead. Phones turn sideways in fullscreen.
+const canFs = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+if (!canFs) $('fs').hidden = true;
+$('fs').onclick = () => {
+  const s = $('stage'), d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+  const p = (s.requestFullscreen || s.webkitRequestFullscreen).call(s);
+  Promise.resolve(p).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+};
 $('seasons').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; season = b.dataset.s; store.set('season', season); build(); started ? play(0) : showCard(list[pos], true); };
 $('comps').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; comp = b.dataset.c; store.set('comp', comp); build(); started ? play(0) : showCard(list[pos], true); };
 $('lang').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); };
@@ -279,7 +337,7 @@ window.onYouTubeIframeAPIReady = () => {
     playerVars: { autoplay: 0, rel: 0, playsinline: 1, modestbranding: 1, origin: location.origin },
     events: {
       onReady: () => { ready = true; showCard(list[pos], true); },
-      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) play(pos + 1); playing = e.data === 1; $('play').textContent = playing ? T().pause : T().resume; },
+      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) play(pos + 1); playing = e.data === 1; setPlayLabel(); },
       onError: () => setTimeout(() => play(pos + 1), 800)
     }
   });
