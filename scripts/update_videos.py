@@ -106,13 +106,25 @@ def main():
         videos.append(v)
         known.add(v["id"])
         added.append(v)
-    if not added:
+    fixed = []
+    for v in videos:  # fill in lengths YouTube did not give us last time
+        if not v.get("l") and v not in added:
+            n = length_seconds(v["id"])
+            if n:
+                v["l"] = n
+                fixed.append(v)
+    for v in added:
+        if not v["l"]:
+            print(f"note: no length yet for {v['id']}, will try again next run")
+    if not added and not fixed:
         print("no new videos")
         return 0
     videos.sort(key=sort_key)
     write(videos)
     for v in added:
         print(f"added: {v['d']} {v['c']:<17} {v['t']}")
+    for v in fixed:
+        print(f"length found: {v['id']} {v['l']}s")
     print(f"total: {len(videos)} videos")
     return 0
 
