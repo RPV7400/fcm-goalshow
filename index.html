@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -163,10 +163,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const store = { get(k,d){ try { const v = localStorage.getItem('fcm.'+k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                 set(k,v){ try { localStorage.setItem('fcm.'+k, JSON.stringify(v)); } catch {} } };
 
-// Language: ?lang=da or ?lang=en in the link wins, then the visitor's last choice, then the browser's language.
+// Language: the page always starts in Danish. A link ending in ?lang=en starts it in English.
 const pickLang = l => (l in TEXT ? l : null);
-let lang = pickLang(new URLSearchParams(location.search).get('lang')) || pickLang(store.get('lang', null))
-        || (/^da\b|^da-/i.test(navigator.language || '') ? 'da' : 'en');
+let lang = pickLang(new URLSearchParams(location.search).get('lang')) || 'da';
 const T = () => TEXT[lang];
 const fmtDate = d => { const [y,m,dd] = d.split('-').map(Number); return T().date(dd, T().months[m-1], y); };
 const fmtLen = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
@@ -236,7 +235,7 @@ function applyLang(){
   if (all.length) { renderChips(); renderQueue(); }
   fillCard();
 }
-function setLang(l){ if (!(l in TEXT) || l === lang) return; lang = l; store.set('lang', l); applyLang(); }
+function setLang(l){ if (!(l in TEXT) || l === lang) return; lang = l; applyLang(); }
 function play(i, card = true){
   if (!list.length) return;
   pos = (i + list.length) % list.length;
